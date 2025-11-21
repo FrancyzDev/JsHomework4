@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>API</title>
+  <style>
+    body {
+      margin: 0 0;
+      padding: 0;
+    }
+
+    h2 {
+      width: 100%;
+      margin: 20px auto;
+      text-align: center;
+    }
+
+    .container {
+      display: flex;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      padding: 25px;
+      gap: 0 20px;
+    }
+
+    .result {
+      display: flex;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      padding: 25px;
+      flex-direction: column;
+      width: 600px;
+      gap: 0 20px;
+      margin: 0 auto;
+    }
+
+    button {
+      background-color: #ff0077;
+      border: none;
+      padding: 0.8rem;
+      color: white;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      display: block;
+    }
+
+
+  </style>
+</head>
+<body>
+
+<section>
+  <h2>Факти про котiв</h2>
+  <div class="result" id="data_container"></div>
+  <div class="container">
+    <button onclick="showData()">Сгенерувати факт та картинку</button>
+  </div>
+  <div class="container">
+    <label>
+      <input id="send_id" type="number" name="telegram_id" placeholder="Введiть свiй телеграм id">
+    </label>
+    <button onclick="sendResult()" name="telegram">Скинути у телеграм</button>
+  </div>
+</section>
+
+  <script>
+    function showData() {
+      const image = fetchImage()
+      const fact = fetchFact()
+      document.getElementById('data_container').innerHTML = `
+      <img id="result_image" src="${image}" alt="cat image" style="width: 400px; height: 400px;">
+      <p id="result_fact">${fact}</p>
+      `
+    }
+
+    function fetchData(url) {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', url, false);
+      xhr.setRequestHeader('Accept', 'application/json');
+      xhr.send();
+      if (xhr.status === 200) {
+        console.log(xhr.response)
+        return JSON.parse(xhr.responseText);
+      } else {
+        throw new Error(`Помилка завантаження ${url}: ${xhr.status}`);
+      }
+    }
+
+    function sendResult() {
+      const image_element = document.getElementById('result_image')
+      const fact_element = document.getElementById('result_fact');
+      const send_element = document.getElementById('send_id')
+      if (!image_element || !fact_element || !send_element) return new Error("Треба спочатку сгенерувати данi, та ввести ваш телеграм id");
+      const image = image_element.getAttribute("src")
+      const fact = fact_element.innerText;
+      const send_id = parseInt(send_element.value.trim());
+      const xhr = new XMLHttpRequest();
+      const token = "8527630097:AAELW47os2T3i0daXuKvJD4JwycKCR3J0Tg";
+      const telegramUrl = "https://api.telegram.org/bot" + token;
+      xhr.open('POST', `${telegramUrl}/sendPhoto?chat_id=${send_id}&photo=${image}&caption=${fact}`, false);
+      xhr.setRequestHeader('Accept', 'application/json');
+      xhr.send();
+      if (xhr.status === 200) {
+        console.log(xhr.response)
+        return JSON.parse(xhr.responseText);
+      } else {
+        throw new Error(`Помилка завантаження: ${xhr.status}`);
+      }
+    }
+
+    function fetchFact() {
+      const data = fetchData("https://catfact.ninja/fact");
+      return data.fact;
+    }
+
+    function fetchImage() {
+      const data = fetchData("https://cataas.com/cat");
+      return data.url
+    }
+  </script>
+</body>
+
+</html>
